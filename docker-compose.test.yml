@@ -1,0 +1,23 @@
+name: psyscreen-candidates-test
+
+services:
+  candidates-pg-test:
+    image: postgres:17-alpine
+    container_name: candidates-pg-test
+    environment:
+      POSTGRES_USER: ${DATABASE_USER:-candidates}
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:-candidates123}
+      POSTGRES_DB: ${DATABASE_NAME:-candidates}
+    ports:
+      - '${DATABASE_PORT:-5482}:5432'
+    healthcheck:
+      test:
+        [
+          'CMD-SHELL',
+          'pg_isready -U ${DATABASE_USER:-candidates} -d ${DATABASE_NAME:-candidates}',
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    pull_policy: if_not_present
