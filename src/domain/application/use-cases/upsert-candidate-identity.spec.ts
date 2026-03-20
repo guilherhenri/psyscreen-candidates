@@ -1,22 +1,18 @@
 import { InMemoryCandidatesRepository } from '@test/repositories/in-memory-candidates-repository'
+import { InMemoryCandidateIdentityExtractor } from '@test/services/in-memory-candidate-identity-extractor'
 
 import { MissingCandidateIdentityError } from '../errors/missing-candidate-identity'
-import {
-  CandidateIdentityExtraction,
-  CandidateIdentityExtractor,
-} from '../services/candidate-identity-extractor'
+import { CandidateIdentityExtraction } from '../services/candidate-identity-extractor'
 import { UpsertCandidateIdentity } from './upsert-candidate-identity'
 
 let inMemoryCandidatesRepository: InMemoryCandidatesRepository
 let sut: UpsertCandidateIdentity
-let candidateIdentityExtractor: CandidateIdentityExtractor
+let candidateIdentityExtractor: InMemoryCandidateIdentityExtractor
 
 describe('Upsert Candidate Identity Use-case', () => {
   beforeEach(() => {
     inMemoryCandidatesRepository = new InMemoryCandidatesRepository()
-    candidateIdentityExtractor = {
-      extract: jest.fn(),
-    } as unknown as CandidateIdentityExtractor
+    candidateIdentityExtractor = new InMemoryCandidateIdentityExtractor()
 
     sut = new UpsertCandidateIdentity(
       inMemoryCandidatesRepository,
@@ -25,7 +21,7 @@ describe('Upsert Candidate Identity Use-case', () => {
   })
 
   it('should create a candidate when identity is found', async () => {
-    jest.spyOn(candidateIdentityExtractor, 'extract').mockReturnValue({
+    candidateIdentityExtractor.setExtraction({
       name: 'John Doe',
       email: 'john@example.com',
       phone: '+1 (555) 123-4567',
@@ -49,24 +45,23 @@ describe('Upsert Candidate Identity Use-case', () => {
   })
 
   it('should update existing candidate when identity matches', async () => {
-    jest
-      .spyOn(candidateIdentityExtractor, 'extract')
-      .mockReturnValueOnce({
-        name: 'John Doe',
-        email: 'john@example.com',
-        phone: null,
-        linkedin: null,
-      })
-      .mockReturnValueOnce({
-        name: 'John Doe',
-        email: 'john@example.com',
-        phone: '+1 222 333 4444',
-        linkedin: null,
-      })
+    candidateIdentityExtractor.setExtraction({
+      name: 'John Doe',
+      email: 'john@example.com',
+      phone: null,
+      linkedin: null,
+    })
 
     await sut.execute({
       rawText: 'John Doe\njohn@example.com',
       fileName: 'john-doe.pdf',
+    })
+
+    candidateIdentityExtractor.setExtraction({
+      name: 'John Doe',
+      email: 'john@example.com',
+      phone: '+1 222 333 4444',
+      linkedin: null,
     })
 
     const response = await sut.execute({
@@ -80,7 +75,7 @@ describe('Upsert Candidate Identity Use-case', () => {
   })
 
   it('should reject payload when no identity is found', async () => {
-    jest.spyOn(candidateIdentityExtractor, 'extract').mockReturnValue({
+    candidateIdentityExtractor.setExtraction({
       name: null,
       email: null,
       phone: null,
