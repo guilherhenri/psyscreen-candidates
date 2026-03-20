@@ -23,7 +23,7 @@
       "Update candidate fields when new data is better",
       "Store deduplication decision"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 3,

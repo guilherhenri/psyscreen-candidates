@@ -12,6 +12,7 @@ import type { Repository } from 'typeorm'
 
 import { AppModule } from '@/infra/app.module'
 import { DatabaseModule } from '@/infra/database/database.module'
+import { Candidate } from '@/infra/database/entities/candidate.entity'
 import { ProcessedDocument } from '@/infra/database/entities/processed-document.entity'
 import { TypeOrmService } from '@/infra/database/typeorm.service'
 
@@ -20,6 +21,7 @@ describe('DocumentExtractedEventHandler (Integration)', () => {
   let client: ClientKafka
   let typeorm: TypeOrmService
   let processedDocumentsRepository: Repository<ProcessedDocument>
+  let candidatesRepository: Repository<Candidate>
   let kafkaContainer: StartedRedpandaContainer
 
   beforeAll(async () => {
@@ -38,6 +40,7 @@ describe('DocumentExtractedEventHandler (Integration)', () => {
     client = createCandidatesTestClient(brokers)
 
     processedDocumentsRepository = typeorm.getRepository(ProcessedDocument)
+    candidatesRepository = typeorm.getRepository(Candidate)
 
     await client.connect()
 
@@ -55,13 +58,16 @@ describe('DocumentExtractedEventHandler (Integration)', () => {
   })
 
   afterEach(async () => {
-    await processedDocumentsRepository.clear()
+    await Promise.all([
+      processedDocumentsRepository.clear(),
+      candidatesRepository.clear(),
+    ])
   })
 
   it('should persist a processed document record', async () => {
     const event: ResumeTextExtractedEvent = {
       documentId: 'doc-1',
-      rawText: 'resume text',
+      rawText: 'John Doe\njohn@example.com',
       fileName: 'resume.pdf',
     }
 
@@ -71,8 +77,15 @@ describe('DocumentExtractedEventHandler (Integration)', () => {
 
     expect(record).toBeDefined()
     expect(record?.fileName).toBe('resume.pdf')
-    expect(record?.rawText).toBe('resume text')
+    expect(record?.rawText).toBe('John Doe\njohn@example.com')
     expect(record?.status).toBe('received')
+
+    const candidate = await candidatesRepository.findOne({
+      where: { email: 'john@example.com' },
+    })
+
+    expect(candidate).toBeDefined()
+    expect(candidate?.name).toBe('John Doe')
   })
 
   it('should not create duplicate records', async () => {
