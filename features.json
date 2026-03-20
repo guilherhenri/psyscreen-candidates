@@ -1,0 +1,93 @@
+[
+  {
+    "id": 1,
+    "category": "functional",
+    "description": "Consume Document.Extracted events and start candidate processing",
+    "steps": [
+      "Receive Document.Extracted event (documentId, rawText, fileName)",
+      "Validate event payload and schema",
+      "Load or create a processing record for the document",
+      "Dispatch processing to candidate pipeline",
+      "Record event consumption for idempotency"
+    ],
+    "passes": true
+  },
+  {
+    "id": 2,
+    "category": "functional",
+    "description": "Deduplicate and upsert candidate identity",
+    "steps": [
+      "Extract basic identity data from rawText",
+      "Search candidate by email and name",
+      "Create candidate if not found",
+      "Update candidate fields when new data is better",
+      "Store deduplication decision"
+    ],
+    "passes": false
+  },
+  {
+    "id": 3,
+    "category": "functional",
+    "description": "Create candidate-vacancy link when vacancy context is provided",
+    "steps": [
+      "Read vacancyId from event context or metadata",
+      "Check if CandidateVacancy link already exists",
+      "Create link if missing",
+      "Prevent duplicate links on retries",
+      "Persist link status"
+    ],
+    "passes": false
+  },
+  {
+    "id": 4,
+    "category": "functional",
+    "description": "Build structured candidate profile from extracted resume text",
+    "steps": [
+      "Normalize rawText and remove noise",
+      "Extract structured fields (experience, education, skills)",
+      "Create CandidateProfile record",
+      "Attach profile to candidate",
+      "Store rawText reference for traceability"
+    ],
+    "passes": false
+  },
+  {
+    "id": 5,
+    "category": "functional",
+    "description": "Publish CandidateProfile.Created event for downstream analysis",
+    "steps": [
+      "Build event payload (candidateId, vacancyId, structuredData)",
+      "Publish to Kafka topic",
+      "Include idempotency key or documentId",
+      "Log publish success",
+      "Handle publish errors and retry strategy"
+    ],
+    "passes": false
+  },
+  {
+    "id": 6,
+    "category": "functional",
+    "description": "Handle retries and duplicate Document.Extracted events safely",
+    "steps": [
+      "Detect duplicate documentId or event id",
+      "Skip reprocessing if already handled",
+      "Allow reprocess when explicitly flagged",
+      "Persist processing state transitions",
+      "Expose metrics for duplicate rate"
+    ],
+    "passes": false
+  },
+  {
+    "id": 7,
+    "category": "functional",
+    "description": "Expose minimal health and readiness checks",
+    "steps": [
+      "Verify database connectivity",
+      "Verify Kafka connectivity",
+      "Return readiness status",
+      "Return liveness status",
+      "Log failures for observability"
+    ],
+    "passes": false
+  }
+]
