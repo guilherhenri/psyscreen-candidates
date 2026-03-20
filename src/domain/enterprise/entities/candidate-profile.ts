@@ -1,6 +1,9 @@
-import { Entity } from '@/core/entities/entity'
+import { AggregateRoot } from '@/core/entities/aggregate-root'
 import { UniqueEntityID } from '@/core/entities/unique-entity-id'
 import type { Optional } from '@/core/types/optional'
+
+import { CandidateProfileCreatedEvent } from '../events/candidate-profile-created'
+import { CandidateProfileUpdatedEvent } from '../events/candidate-profile-updated'
 
 interface CandidateProfileProps {
   candidateId: string
@@ -15,7 +18,7 @@ interface CandidateProfileProps {
   updatedAt?: Date | null
 }
 
-export class CandidateProfile extends Entity<CandidateProfileProps> {
+export class CandidateProfile extends AggregateRoot<CandidateProfileProps> {
   get candidateId() {
     return this.props.candidateId
   }
@@ -76,18 +79,28 @@ export class CandidateProfile extends Entity<CandidateProfileProps> {
     this.props.certifications = data.certifications
     this.props.rawText = data.rawText
     this.touch()
+
+    this.addDomainEvent(new CandidateProfileUpdatedEvent(this))
   }
 
   static create(
     props: Optional<CandidateProfileProps, 'createdAt'>,
     id?: UniqueEntityID
   ) {
-    return new CandidateProfile(
+    const profile = new CandidateProfile(
       {
         ...props,
         createdAt: props.createdAt ?? new Date(),
       },
       id
     )
+
+    const isNewProfile = !id
+
+    if (isNewProfile) {
+      profile.addDomainEvent(new CandidateProfileCreatedEvent(profile))
+    }
+
+    return profile
   }
 }

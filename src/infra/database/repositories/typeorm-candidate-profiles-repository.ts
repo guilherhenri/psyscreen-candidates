@@ -2,6 +2,7 @@ import { Injectable } from '@nestjs/common'
 import { InjectRepository } from '@nestjs/typeorm'
 import { Repository } from 'typeorm'
 
+import { DomainEvents } from '@/core/events/domain-events'
 import { CandidateProfilesRepository } from '@/domain/application/repositories/candidate-profiles-repository'
 import type { CandidateProfile } from '@/domain/enterprise/entities/candidate-profile'
 
@@ -31,9 +32,13 @@ export class TypeOrmCandidateProfilesRepository implements CandidateProfilesRepo
 
   async create(profile: CandidateProfile): Promise<void> {
     await this.repository.save(TypeOrmCandidateProfileMapper.toTypeOrm(profile))
+
+    await DomainEvents.dispatchEventsForAggregate(profile.id)
   }
 
   async save(profile: CandidateProfile): Promise<void> {
     await this.repository.save(TypeOrmCandidateProfileMapper.toTypeOrm(profile))
+
+    await DomainEvents.dispatchEventsForAggregate(profile.id)
   }
 }

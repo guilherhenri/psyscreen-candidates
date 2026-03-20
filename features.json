@@ -62,7 +62,7 @@
       "Log publish success",
       "Handle publish errors and retry strategy"
     ],
-    "passes": false
+    "passes": true
   },
   {
     "id": 6,

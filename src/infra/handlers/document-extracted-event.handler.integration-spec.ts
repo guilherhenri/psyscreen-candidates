@@ -32,14 +32,19 @@ describe('DocumentExtractedEventHandler (Integration)', () => {
 
     const moduleRef = await Test.createTestingModule({
       imports: [AppModule, DatabaseModule],
-    }).compile()
+    })
+      .overrideProvider('CANDIDATES_SERVICE')
+      .useFactory({
+        factory: () => createCandidatesTestClient(brokers),
+      })
+      .compile()
 
     app = moduleRef.createNestApplication()
 
     app.connectMicroservice(getMicroserviceConfig(brokers))
 
     typeorm = moduleRef.get(TypeOrmService)
-    client = createCandidatesTestClient(brokers)
+    client = moduleRef.get('CANDIDATES_SERVICE')
 
     processedDocumentsRepository = typeorm.getRepository(ProcessedDocument)
     candidatesRepository = typeorm.getRepository(Candidate)

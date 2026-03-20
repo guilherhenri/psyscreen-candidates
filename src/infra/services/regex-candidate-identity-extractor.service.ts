@@ -3,7 +3,7 @@ import {
   CandidateIdentityExtractor,
 } from '@/domain/application/services/candidate-identity-extractor'
 
-export class RegexCandidateIdentityExtractor implements CandidateIdentityExtractor {
+export class RegexCandidateIdentityExtractorService implements CandidateIdentityExtractor {
   private static emailRegex = /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i
   private static phoneRegex = /(\+?\d[\d\s().-]{7,}\d)/
   private static linkedinRegex =
@@ -19,19 +19,21 @@ export class RegexCandidateIdentityExtractor implements CandidateIdentityExtract
   }
 
   private extractEmail(text: string): string | null {
-    const match = text.match(RegexCandidateIdentityExtractor.emailRegex)
+    const match = text.match(RegexCandidateIdentityExtractorService.emailRegex)
 
     return match ? match[0].toLowerCase() : null
   }
 
   private extractPhone(text: string): string | null {
-    const match = text.match(RegexCandidateIdentityExtractor.phoneRegex)
+    const match = text.match(RegexCandidateIdentityExtractorService.phoneRegex)
 
     return match ? match[0].trim() : null
   }
 
   private extractLinkedin(text: string): string | null {
-    const match = text.match(RegexCandidateIdentityExtractor.linkedinRegex)
+    const match = text.match(
+      RegexCandidateIdentityExtractorService.linkedinRegex
+    )
 
     return match ? match[0] : null
   }

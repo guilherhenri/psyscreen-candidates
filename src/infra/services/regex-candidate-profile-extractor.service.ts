@@ -11,7 +11,7 @@ const sectionHeaders: ReadonlyArray<string> = [
   'certifications',
 ]
 
-export class RegexCandidateProfileExtractor implements CandidateProfileExtractor {
+export class RegexCandidateProfileExtractorService implements CandidateProfileExtractor {
   extract(rawText: string, _fileName: string): CandidateProfileExtraction {
     void _fileName
     const lines = rawText
