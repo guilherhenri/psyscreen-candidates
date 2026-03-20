@@ -1,7 +1,8 @@
 import { MigrationInterface, QueryRunner } from 'typeorm'
 
-export class CreateProcessedDocumentsAndCandidatesTables1774014149474 implements MigrationInterface {
-  name = 'CreateProcessedDocumentsAndCandidatesTables1774014149474'
+export class CreateProcessedDocumentsAndCandidatesAndCandidateProfilesTable1774017625579 implements MigrationInterface {
+  name =
+    'CreateProcessedDocumentsAndCandidatesAndCandidateProfilesTable1774017625579'
 
   public async up(queryRunner: QueryRunner): Promise<void> {
     await queryRunner.query(
@@ -22,9 +23,19 @@ export class CreateProcessedDocumentsAndCandidatesTables1774014149474 implements
     await queryRunner.query(
       `CREATE INDEX "IDX_c0de76a18c2a505ceb01674682" ON "candidates" ("email") `
     )
+    await queryRunner.query(
+      `CREATE TABLE "candidate_profiles" ("id" uuid NOT NULL DEFAULT uuid_generate_v4(), "candidate_id" uuid NOT NULL, "summary" text, "experiences" jsonb, "education" jsonb, "skills" jsonb, "languages" jsonb, "certifications" jsonb, "raw_text" text NOT NULL, "created_at" TIMESTAMP NOT NULL DEFAULT now(), "updated_at" TIMESTAMP DEFAULT now(), CONSTRAINT "PK_8e8cf5b54118601673585218cc4" PRIMARY KEY ("id"))`
+    )
+    await queryRunner.query(
+      `CREATE UNIQUE INDEX "IDX_0a41e1bfb6bd316509af5f17b7" ON "candidate_profiles" ("candidate_id") `
+    )
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.query(
+      `DROP INDEX "public"."IDX_0a41e1bfb6bd316509af5f17b7"`
+    )
+    await queryRunner.query(`DROP TABLE "candidate_profiles"`)
     await queryRunner.query(
       `DROP INDEX "public"."IDX_c0de76a18c2a505ceb01674682"`
     )

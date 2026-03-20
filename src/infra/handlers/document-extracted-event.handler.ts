@@ -3,6 +3,7 @@ import { MessagePattern, Payload } from '@nestjs/microservices'
 import type { ResumeTextExtractedEvent } from '@psyscreen/contracts'
 import { ResumeTopics } from '@psyscreen/contracts'
 
+import { BuildCandidateProfile } from '@/domain/application/use-cases/build-candidate-profile'
 import { ProcessExtractedDocument } from '@/domain/application/use-cases/process-extracted-document'
 import { UpsertCandidateIdentity } from '@/domain/application/use-cases/upsert-candidate-identity'
 
@@ -10,7 +11,8 @@ import { UpsertCandidateIdentity } from '@/domain/application/use-cases/upsert-c
 export class DocumentExtractedEventHandler {
   constructor(
     private readonly processExtractedDocument: ProcessExtractedDocument,
-    private readonly upsertCandidateIdentity: UpsertCandidateIdentity
+    private readonly upsertCandidateIdentity: UpsertCandidateIdentity,
+    private readonly buildCandidateProfile: BuildCandidateProfile
   ) {}
 
   @MessagePattern(ResumeTopics.RESUME_TEXT_EXTRACTED)
@@ -23,9 +25,17 @@ export class DocumentExtractedEventHandler {
       fileName,
     })
 
-    await this.upsertCandidateIdentity.execute({
+    const upsertResult = await this.upsertCandidateIdentity.execute({
       rawText,
       fileName,
     })
+
+    if (upsertResult.isRight()) {
+      await this.buildCandidateProfile.execute({
+        candidateId: upsertResult.value.candidate.id.toString(),
+        rawText,
+        fileName,
+      })
+    }
   }
 }

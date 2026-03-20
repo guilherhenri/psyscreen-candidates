@@ -13,6 +13,7 @@ import type { Repository } from 'typeorm'
 import { AppModule } from '@/infra/app.module'
 import { DatabaseModule } from '@/infra/database/database.module'
 import { Candidate } from '@/infra/database/entities/candidate.entity'
+import { CandidateProfile } from '@/infra/database/entities/candidate-profile.entity'
 import { ProcessedDocument } from '@/infra/database/entities/processed-document.entity'
 import { TypeOrmService } from '@/infra/database/typeorm.service'
 
@@ -22,6 +23,7 @@ describe('DocumentExtractedEventHandler (Integration)', () => {
   let typeorm: TypeOrmService
   let processedDocumentsRepository: Repository<ProcessedDocument>
   let candidatesRepository: Repository<Candidate>
+  let candidateProfilesRepository: Repository<CandidateProfile>
   let kafkaContainer: StartedRedpandaContainer
 
   beforeAll(async () => {
@@ -41,6 +43,7 @@ describe('DocumentExtractedEventHandler (Integration)', () => {
 
     processedDocumentsRepository = typeorm.getRepository(ProcessedDocument)
     candidatesRepository = typeorm.getRepository(Candidate)
+    candidateProfilesRepository = typeorm.getRepository(CandidateProfile)
 
     await client.connect()
 
@@ -61,6 +64,7 @@ describe('DocumentExtractedEventHandler (Integration)', () => {
     await Promise.all([
       processedDocumentsRepository.clear(),
       candidatesRepository.clear(),
+      candidateProfilesRepository.clear(),
     ])
   })
 
@@ -86,6 +90,13 @@ describe('DocumentExtractedEventHandler (Integration)', () => {
 
     expect(candidate).toBeDefined()
     expect(candidate?.name).toBe('John Doe')
+
+    const profile = await waitForProfile(
+      candidateProfilesRepository,
+      candidate!.id
+    )
+
+    expect(profile).toBeDefined()
   })
 
   it('should not create duplicate records', async () => {
@@ -116,6 +127,25 @@ async function waitForRecord(
 
   while (Date.now() < deadline) {
     const record = await repository.findOne({ where: { documentId } })
+
+    if (record) {
+      return record
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
+
+  return null
+}
+
+async function waitForProfile(
+  repository: Repository<CandidateProfile>,
+  candidateId: string
+): Promise<CandidateProfile | null> {
+  const deadline = Date.now() + 5000
+
+  while (Date.now() < deadline) {
+    const record = await repository.findOne({ where: { candidateId } })
 
     if (record) {
       return record
