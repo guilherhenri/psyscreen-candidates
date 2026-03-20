@@ -10,6 +10,7 @@ import type { StartedRedpandaContainer } from '@testcontainers/redpanda'
 import { firstValueFrom } from 'rxjs'
 import type { Repository } from 'typeorm'
 
+import { ProcessedDocumentStatus } from '@/domain/enterprise/entities/processed-document'
 import { AppModule } from '@/infra/app.module'
 import { DatabaseModule } from '@/infra/database/database.module'
 import { Candidate } from '@/infra/database/entities/candidate.entity'
@@ -82,12 +83,16 @@ describe('DocumentExtractedEventHandler (Integration)', () => {
 
     await firstValueFrom(client.emit(ResumeTopics.RESUME_TEXT_EXTRACTED, event))
 
-    const record = await waitForRecord(processedDocumentsRepository, 'doc-1')
+    const record = await waitForRecord(
+      processedDocumentsRepository,
+      'doc-1',
+      ProcessedDocumentStatus.PROCESSED
+    )
 
     expect(record).toBeDefined()
     expect(record?.fileName).toBe('resume.pdf')
     expect(record?.rawText).toBe('John Doe\njohn@example.com')
-    expect(record?.status).toBe('received')
+    expect(record?.status).toBe('processed')
 
     const candidate = await candidatesRepository.findOne({
       where: { email: 'john@example.com' },
@@ -126,14 +131,15 @@ describe('DocumentExtractedEventHandler (Integration)', () => {
 
 async function waitForRecord(
   repository: Repository<ProcessedDocument>,
-  documentId: string
+  documentId: string,
+  status?: ProcessedDocument['status']
 ): Promise<ProcessedDocument | null> {
   const deadline = Date.now() + 5000
 
   while (Date.now() < deadline) {
     const record = await repository.findOne({ where: { documentId } })
 
-    if (record) {
+    if (record && (!status || record.status === status)) {
       return record
     }
 

@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common'
 
 import { BuildCandidateProfile } from '@/domain/application/use-cases/build-candidate-profile'
 import { ProcessExtractedDocument } from '@/domain/application/use-cases/process-extracted-document'
+import { UpdateProcessedDocumentStatus } from '@/domain/application/use-cases/update-processed-document-status'
 import { UpsertCandidateIdentity } from '@/domain/application/use-cases/upsert-candidate-identity'
 
 import { DatabaseModule } from '../database/database.module'
@@ -16,6 +17,7 @@ import { DocumentExtractedEventHandler } from './document-extracted-event.handle
     ProcessExtractedDocument,
     UpsertCandidateIdentity,
     BuildCandidateProfile,
+    UpdateProcessedDocumentStatus,
   ],
 })
 export class HandlersModule {}

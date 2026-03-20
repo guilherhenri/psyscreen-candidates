@@ -34,4 +34,10 @@ export class TypeOrmProcessedDocumentsRepository implements ProcessedDocumentsRe
       TypeOrmProcessedDocumentMapper.toTypeOrm(document)
     )
   }
+
+  async save(document: ProcessedDocument): Promise<void> {
+    await this.processedDocumentRepository.save(
+      TypeOrmProcessedDocumentMapper.toTypeOrm(document)
+    )
+  }
 }

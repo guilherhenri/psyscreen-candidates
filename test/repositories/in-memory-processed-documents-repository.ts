@@ -17,4 +17,17 @@ export class InMemoryProcessedDocumentsRepository implements ProcessedDocumentsR
   async create(document: ProcessedDocument): Promise<void> {
     this.items.push(document)
   }
+
+  async save(document: ProcessedDocument): Promise<void> {
+    const index = this.items.findIndex(
+      (item) => item.documentId === document.documentId
+    )
+
+    if (index === -1) {
+      this.items.push(document)
+      return
+    }
+
+    this.items[index] = document
+  }
 }

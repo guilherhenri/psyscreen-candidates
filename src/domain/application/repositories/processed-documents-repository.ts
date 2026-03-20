@@ -5,4 +5,5 @@ export abstract class ProcessedDocumentsRepository {
     documentId: string
   ): Promise<ProcessedDocument | null>
   abstract create(document: ProcessedDocument): Promise<void>
+  abstract save(document: ProcessedDocument): Promise<void>
 }
