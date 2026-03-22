@@ -84,6 +84,7 @@ export class KafkaEventPublisher implements EventPublisher {
       const payload: CandidateProfileCreatedPayload = {
         candidateId: profile.candidateId,
         profileId: profile.id.toString(),
+        vacancyId: profile.vacancyId ?? null,
         summary: profile.summary,
         experiences: profile.experiences,
         education: profile.education,

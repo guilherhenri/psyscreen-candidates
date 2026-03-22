@@ -4,6 +4,7 @@ import { CandidateProfile } from '@/domain/enterprise/entities/candidate-profile
 export function makeCandidateProfile(
   override?: Partial<{
     candidateId: string
+    vacancyId?: string | null
     summary: string | null
     experiences: string[]
     education: string[]

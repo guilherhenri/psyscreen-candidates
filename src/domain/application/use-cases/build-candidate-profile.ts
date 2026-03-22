@@ -10,6 +10,7 @@ interface BuildCandidateProfileRequest {
   candidateId: string
   rawText: string
   fileName: string
+  vacancyId?: string | null
 }
 
 type BuildCandidateProfileResponse = Either<
@@ -28,6 +29,7 @@ export class BuildCandidateProfile {
     candidateId,
     rawText,
     fileName,
+    vacancyId,
   }: BuildCandidateProfileRequest): Promise<BuildCandidateProfileResponse> {
     const candidateProfile =
       await this.candidateProfilesRepository.findByCandidateId(candidateId)
@@ -37,6 +39,7 @@ export class BuildCandidateProfile {
     if (!candidateProfile) {
       const profile = CandidateProfile.create({
         candidateId,
+        vacancyId,
         rawText,
         summary: extracted.summary,
         experiences: extracted.experiences,
@@ -59,6 +62,7 @@ export class BuildCandidateProfile {
       skills: extracted.skills,
       languages: extracted.languages,
       certifications: extracted.certifications,
+      vacancyId,
     })
 
     await this.candidateProfilesRepository.save(candidateProfile)

@@ -16,6 +16,9 @@ export class CandidateProfile {
   @Column({ name: 'candidate_id', type: 'uuid' })
   candidateId: string
 
+  @Column({ name: 'vacancy_id', type: 'uuid', nullable: true })
+  vacancyId: string | null
+
   @Column({ type: 'text', nullable: true })
   summary: string | null
 

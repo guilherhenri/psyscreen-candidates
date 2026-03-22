@@ -89,9 +89,9 @@ The service listens to the following Kafka topics:
 
 The service also publishes:
 
-| Topic                              | Description                                  |
-| ---------------------------------- | -------------------------------------------- |
-| `candidates.event.profile_created` | Candidate profile created payload (contract) |
+| Topic                              | Description                                                        |
+| ---------------------------------- | ------------------------------------------------------------------ |
+| `candidates.event.profile_created` | Candidate profile created payload (contract, optional `vacancyId`) |
 
 **Consumer Group:** `candidates-consumer`
 

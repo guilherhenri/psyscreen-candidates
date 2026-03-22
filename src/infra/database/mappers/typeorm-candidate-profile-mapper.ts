@@ -8,6 +8,7 @@ export class TypeOrmCandidateProfileMapper {
     return CandidateProfile.create(
       {
         candidateId: raw.candidateId,
+        vacancyId: raw.vacancyId ?? null,
         summary: raw.summary,
         experiences: raw.experiences ?? [],
         education: raw.education ?? [],
@@ -26,6 +27,7 @@ export class TypeOrmCandidateProfileMapper {
     return {
       id: profile.id.toString(),
       candidateId: profile.candidateId,
+      vacancyId: profile.vacancyId ?? null,
       summary: profile.summary,
       experiences: profile.experiences,
       education: profile.education,

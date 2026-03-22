@@ -7,6 +7,7 @@ import { CandidateProfileUpdatedEvent } from '../events/candidate-profile-update
 
 interface CandidateProfileProps {
   candidateId: string
+  vacancyId?: string | null
   summary: string | null
   experiences: string[]
   education: string[]
@@ -21,6 +22,10 @@ interface CandidateProfileProps {
 export class CandidateProfile extends AggregateRoot<CandidateProfileProps> {
   get candidateId() {
     return this.props.candidateId
+  }
+
+  get vacancyId() {
+    return this.props.vacancyId
   }
 
   get summary() {
@@ -66,9 +71,10 @@ export class CandidateProfile extends AggregateRoot<CandidateProfileProps> {
   updateProfile(
     data: Omit<
       CandidateProfileProps,
-      'candidateId' | 'rawText' | 'createdAt'
+      'candidateId' | 'rawText' | 'createdAt' | 'updatedAt' | 'vacancyId'
     > & {
       rawText: string
+      vacancyId?: string | null
     }
   ) {
     this.props.summary = data.summary
@@ -78,6 +84,10 @@ export class CandidateProfile extends AggregateRoot<CandidateProfileProps> {
     this.props.languages = data.languages
     this.props.certifications = data.certifications
     this.props.rawText = data.rawText
+
+    if (data.vacancyId !== undefined) {
+      this.props.vacancyId = data.vacancyId
+    }
     this.touch()
 
     this.addDomainEvent(new CandidateProfileUpdatedEvent(this))
